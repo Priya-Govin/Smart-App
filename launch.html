@@ -20,9 +20,13 @@
       0, 1, ""
     ];
 
-    var sandboxIss = "https://smarthealthit.org"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
+    var encoded = btoa(JSON.stringify(launchOptions))
+      .replace(/=+$/g, "")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+
+    var sandboxIss =
+      "https://smarthealthit.org" + encoded + "/fhir";
 
     FHIR.oauth2.authorize({
       clientId: "calmvisit-public-client",

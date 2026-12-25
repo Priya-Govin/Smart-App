@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CalmVisit | Visit Readiness Card</title>
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.0/bundle/fhir-client.min.js"></script>
     <style>
       body {
         font-family: system-ui, -apple-system, sans-serif;
@@ -122,8 +122,15 @@
             listEl.appendChild(li);
           });
         })
-        .catch(() => {
-          // User opened index.html directly before launching via launch.html
+        .catch((error) => {
+          console.error(error);
+          // Stay quiet if the page was simply opened without a launch.
+          const q = new URLSearchParams(window.location.search);
+          if (q.has("code") || q.has("state") || q.has("error")) {
+            document.getElementById("patient-name").textContent =
+              `Could not load records: ${error.message}`;
+            document.getElementById("launch-link-wrap").style.display = "";
+          }
         });
     </script>
   </body>

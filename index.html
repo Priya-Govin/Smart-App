@@ -1,24 +1,130 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SMART Patient App</title>
-</head>
-<body>
-  <main>
-    <h1>SMART Patient App</h1>
-    <p>Static teaching scaffold. SMART authorization is pending implementation.</p>
-    <ul>
-      <li><a href="./health.html">Health check</a></li>
-      <li><a href="./launch.html">Launch stub</a></li>
-    </ul>
-    <!--
-      Future OAuth redirect target. After loading the SMART client library,
-      resume authorization and obtain the authorized client:
-      FHIR.oauth2.ready().then(showApp).catch(showAuthorizationError);
-      Implement both handlers before enabling this callback.
-    -->
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CalmVisit | Visit Readiness Card</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 680px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        background: #f6f9f8;
+        color: #1f2d2a;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #d5e2de;
+        border-radius: 10px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+      .note {
+        font-size: 0.9rem;
+        color: #4a5d58;
+      }
+      .button {
+        display: inline-block;
+        padding: 0.55rem 0.95rem;
+        background: #2b6cb0;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>CalmVisit</h1>
+      <p class="note">
+        Read-only visit readiness card for dental and school-health care teams.
+        Uses synthetic SMART Health IT sandbox data only.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>Patient Information</h2>
+      <p id="patient-name">Waiting for SMART launch...</p>
+      <p id="patient-dob"></p>
+      <p id="launch-link-wrap">
+        <a class="button" href="./launch.html">Launch with SMART Sandbox</a>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Recorded Conditions</h2>
+      <ul id="condition-list">
+        <li>Launch the app to load synthetic condition records.</li>
+      </ul>
+    </section>
+
+    <footer class="note">
+      Informational snapshot only. Does not provide diagnoses, treatment advice,
+      or emergency guidance.
+    </footer>
+
+    <script>
+      const formatDate = (iso) => {
+        if (!iso) return "Not listed";
+        const parts = iso.split("-").map(Number);
+        if (parts.length !== 3) return iso;
+        const [y, m, d] = parts;
+        return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        });
+      };
+
+      FHIR.oauth2
+        .ready()
+        .then(async (client) => {
+          document.getElementById("launch-link-wrap").style.display = "none";
+
+          const patient = await client.patient.read();
+          const nameObj = patient.name?.[0];
+          const fullName =
+            [...(nameObj?.given || []), nameObj?.family || ""].join(" ").trim() ||
+            "Not listed";
+
+          document.getElementById("patient-name").textContent = `Name: ${fullName}`;
+          document.getElementById("patient-dob").textContent =
+            `Birth date: ${formatDate(patient.birthDate)}`;
+
+          const conditions = await client.request(
+            `Condition?patient=${patient.id}`
+          );
+          const entries = conditions.entry || [];
+          const listEl = document.getElementById("condition-list");
+          listEl.innerHTML = "";
+
+          if (!entries.length) {
+            const li = document.createElement("li");
+            li.textContent =
+              "No condition records returned from the sandbox (does not confirm absence of conditions).";
+            listEl.appendChild(li);
+            return;
+          }
+
+          entries.forEach((entry) => {
+            const resource = entry.resource || {};
+            const label =
+              resource.code?.text ||
+              resource.code?.coding?.[0]?.display ||
+              "Unnamed condition";
+            const status = resource.clinicalStatus?.coding?.[0]?.code;
+            const li = document.createElement("li");
+            li.textContent = status ? `${label} (${status})` : label;
+            listEl.appendChild(li);
+          });
+        })
+        .catch(() => {
+          // User opened index.html directly before launching via launch.html
+        });
+    </script>
+  </body>
 </html>

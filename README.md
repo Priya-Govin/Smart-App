@@ -1,6 +1,6 @@
 # CalmVisit
 
-CalmVisit is a patient-facing, read-only SMART on FHIR app that shows a patient's name, plain-English birth date, and recorded conditions on one calm screen to help autistic children, caregivers, and dental teams prepare for dental visits. It runs as static files on GitHub Pages and uses synthetic data only.
+CalmVisit is a patient-facing, read-only SMART on FHIR app that shows a patient's name, birth date and conditions on one simple screen to review before a visit. It runs as static files on GitHub Pages and uses synthetic data only.
 
 * **App:** https://priya-govin.github.io/Smart-App/launch.html
 * **Repository:** https://github.com/Priya-Govin/Smart-App
@@ -17,26 +17,25 @@ CalmVisit is a patient-facing, read-only SMART on FHIR app that shows a patient'
 ### Steps
 
 1. Open `https://priya-govin.github.io/Smart-App/launch.html`.
-2. Click the launch button to start standalone sign-in on the SMART Health IT R4 sandbox.
+2. The page redirects to sign-in on the SMART Health IT R4 sandbox automatically.
 3. Choose a synthetic patient and approve read-only access.
 4. The browser returns to `https://priya-govin.github.io/Smart-App/index.html`.
-5. **What a successful launch shows:** CalmVisit displays the calm dental-visit card with the patient's name, plain-English birth date, and recorded conditions with clinical status (or clear empty-state wording).
-6. Optional demo check: switch to either of the two labeled local sample child profiles (marked as local demo data, not from the FHIR server) to preview dental-visit examples.
+5. **What a successful launch shows:** the patient's name, birth date and current conditions, with any past conditions under **Show past conditions**.
 
 ## Requirement 1: Working app and clear purpose
 
-* **Who it is for:** Autistic children, their caregivers, and dental teams preparing for an appointment.
-* **Problem:** Dense patient records can add stress and sensory overload before a dental visit.
-* **What the user can do:** Review a single calm dental-visit card with the patient's name, plain-English birth date, and recorded conditions with clinical status, or preview two labeled local sample child profiles.
-* **Changes from the starter app:** Replaced default starter output with a calm dental-visit card summary view combining `Patient` and `Condition` data, low-clutter styling, a plain-English birth date format, a dedicated launch button, clear empty-state wording, and two labeled local sample child profiles for dental-visit demos.
+* **Who it is for:** patients and caregivers preparing for a health visit.
+* **Problem:** dense patient records can make it hard to check key information before a visit.
+* **What the user can do:** check the patient's name, birth date and current conditions, and open past conditions if needed.
+* **Changes from the starter app:** added condition retrieval, separate current and past conditions, a simpler card layout, a plain-English birth date and clear loading, empty and error messages.
 
 ## Requirement 2: FHIR data retrieval and use
 
-Sandbox: `https://smarthealthit.org` (SMART Health IT R4 sandbox, synthetic data).
+Sandbox: `https://launch.smarthealthit.org` (SMART Health IT R4 sandbox, synthetic data).
 
 | Resource | Request (all `GET`) | Used for |
 | --- | --- | --- |
-| `Patient` | `GET Patient/{id}` | Name and plain-English birth date on the dental-visit card |
+| `Patient` | `GET Patient/{id}` | Name and plain-English birth date on the summary card |
 | `Condition` | `GET Condition?patient={id}` | Recorded condition names and clinical status |
 
 **How the resources relate:** The authorized patient's `id` links both requests, so CalmVisit only queries `Condition` resources belonging to that selected patient.
@@ -59,10 +58,9 @@ Library: `fhirclient` `3.0.1` (`https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bu
 
 ## Requirement 4: Accurate and understandable information
 
-* Missing name or birth date displays `Not listed`.
+* Missing name or birth date is shown as not listed.
 * An empty condition list does not mean the patient has no conditions; it only means no condition records were returned.
 * CalmVisit provides no diagnosis, treatment, or emergency advice.
-* Two local sample child profiles are explicitly labeled as local demo profiles and not data from the FHIR server.
 * Data is shown as recorded in the sandbox and is not clinically verified.
 
 ## Requirement 5: Responsible development
@@ -80,7 +78,7 @@ Requirement 6: Not applicable. CalmVisit does not include an IPS summary, SMART 
 | File | Purpose |
 | --- | --- |
 | `launch.html` | Starts patient standalone SMART sign-in |
-| `index.html` | Redirect target and calm dental-visit card view |
+| `index.html` | Redirect target and summary card view |
 | `health.html` | Static hosting check |
 | `.nojekyll` | Serves static files directly on GitHub Pages |
 
@@ -102,5 +100,5 @@ sequenceDiagram
     Auth-->>App: Access token and patient ID
     App->>FHIR: GET Patient/{id} and GET Condition?patient={id}
     FHIR-->>App: Synthetic Patient and Condition records
-    App-->>User: Show calm dental-visit card
+    App-->>User: Show health summary
 ```

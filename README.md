@@ -50,7 +50,7 @@ Library: `fhirclient` `3.0.1` (`https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bu
 | Component | In this app |
 | --- | --- |
 | Launch type | Patient standalone launch (`launch/patient`), started when the user opens `launch.html`. |
-| FHIR server base URL (`iss`) | `https://launch.smarthealthit.org/v/r4/sim/{base64url(launchOptions)}/fhir` when the launcher supplies no server (`?iss=`). `fhirclient` discovers the authorization and token endpoints from `{iss}/.well-known/smart-configuration`. |
+| FHIR server base URL (`iss`) | `https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir` when no launcher supplies `iss`. `fhirclient` reads `{iss}/.well-known/smart-configuration` to find the authorization and token endpoints. |
 | Client ID | `my_web_app`. It identifies the app to the authorization server. It is public, not a client secret, and differs from an access token (which is a temporary credential issued after sign-in). |
 | Scopes | `launch/patient` requests a patient context; `openid` and `fhirUser` identify the signed-in user; `patient/Patient.read` and `patient/Condition.read` allow read-only access to the selected patient's demographics and conditions. The server may grant fewer scopes than requested, and requests outside granted scopes fail. |
 | Redirect URI | `https://priya-govin.github.io/Smart-App/index.html` (resolved dynamically via `new URL("./index.html", window.location.href).href`). The authorization server returns the browser here with the authorization code; it must match the registered redirect URI so authorization codes are only sent to this app. |

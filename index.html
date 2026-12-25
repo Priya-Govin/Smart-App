@@ -1,137 +1,235 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CalmVisit | Visit Readiness Card</title>
-    <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.0/bundle/fhir-client.min.js"></script>
-    <style>
-      body {
-        font-family: system-ui, -apple-system, sans-serif;
-        max-width: 680px;
-        margin: 2rem auto;
-        padding: 0 1rem;
-        line-height: 1.5;
-        background: #f6f9f8;
-        color: #1f2d2a;
-      }
-      .card {
-        background: #ffffff;
-        border: 1px solid #d5e2de;
-        border-radius: 10px;
-        padding: 1.25rem;
-        margin-bottom: 1rem;
-      }
-      .note {
-        font-size: 0.9rem;
-        color: #4a5d58;
-      }
-      .button {
-        display: inline-block;
-        padding: 0.55rem 0.95rem;
-        background: #2b6cb0;
-        color: #ffffff;
-        text-decoration: none;
-        border-radius: 6px;
-        font-size: 0.95rem;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>CalmVisit</h1>
-      <p class="note">
-        Read-only visit readiness card for dental and school-health care teams.
-        Uses synthetic SMART Health IT sandbox data only.
-      </p>
-    </header>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CalmVisit | Visit Readiness Card</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f3f6f4;
+      color: #1f2d27;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+      line-height: 1.6;
+    }
+    h1 {
+      margin: 0 0 0.25rem;
+      color: #2f5d4c;
+      font-size: 1.7rem;
+    }
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: #4b5d55;
+      font-size: 0.96rem;
+    }
+    .picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    button {
+      background: #ffffff;
+      color: #2f5d4c;
+      border: 1px solid #9ab3a8;
+      border-radius: 6px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.active {
+      background: #2f5d4c;
+      color: #ffffff;
+      border-color: #2f5d4c;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d5e0da;
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.1rem;
+      color: #2f5d4c;
+    }
+    .source-tag {
+      font-size: 0.84rem;
+      color: #4b5d55;
+      margin: 0 0 0.65rem;
+    }
+    ul {
+      margin: 0.35rem 0 0;
+      padding-left: 1.25rem;
+    }
+    li {
+      margin-bottom: 0.3rem;
+    }
+    .disclaimer {
+      font-size: 0.86rem;
+      color: #4b5d55;
+      margin-top: 1rem;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>CalmVisit</h1>
+  <p class="subtitle">Read-only visit readiness card for dental and school health care teams. Uses synthetic data only.</p>
 
-    <section class="card">
-      <h2>Patient Information</h2>
-      <p id="patient-name">Waiting for SMART launch...</p>
-      <p id="patient-dob"></p>
-      <p id="launch-link-wrap">
-        <a class="button" href="./launch.html">Launch with SMART Sandbox</a>
-      </p>
-    </section>
+  <div class="picker" role="group" aria-label="Choose record source">
+    <button id="btn-live" type="button" class="active">SMART Sandbox Patient (Live FHIR)</button>
+    <button id="btn-leo" type="button">Sample Child 1 (Local Demo)</button>
+    <button id="btn-maya" type="button">Sample Child 2 (Local Demo)</button>
+  </div>
 
-    <section class="card">
-      <h2>Recorded Conditions</h2>
-      <ul id="condition-list">
-        <li>Launch the app to load synthetic condition records.</li>
-      </ul>
-    </section>
+  <section class="card">
+    <h2>Patient Information</h2>
+    <p id="source-label" class="source-tag">Source: SMART Health IT R4 sandbox (live FHIR API)</p>
+    <p id="patient-name">Name: Loading...</p>
+    <p id="patient-dob">Birth date: Loading...</p>
+    <p><a id="launch-btn" href="launch.html">Launch with SMART Sandbox</a></p>
+  </section>
 
-    <footer class="note">
-      Informational snapshot only. Does not provide diagnoses, treatment advice,
-      or emergency guidance.
-    </footer>
+  <section class="card">
+    <h2>Recorded Conditions</h2>
+    <ul id="conditions-list">
+      <li>Launch the app to load synthetic condition records.</li>
+    </ul>
+  </section>
 
-    <script>
-      const formatDate = (iso) => {
-        if (!iso) return "Not listed";
-        const parts = iso.split("-").map(Number);
-        if (parts.length !== 3) return iso;
-        const [y, m, d] = parts;
-        return new Date(y, m - 1, d).toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric"
+  <p class="disclaimer">
+    Informational snapshot only. Does not provide diagnoses, treatment advice, or emergency guidance.
+  </p>
+
+  <script>
+    const SAMPLE_PROFILES = {
+      leo: {
+        source: "Source: Local synthetic sample profile (not retrieved from FHIR server)",
+        name: "Leo Patel (Synthetic Sample)",
+        birthDate: "2017-04-12",
+        conditions: [
+          "Autism spectrum disorder (active)",
+          "Sensory processing sensitivity (active)"
+        ]
+      },
+      maya: {
+        source: "Source: Local synthetic sample profile (not retrieved from FHIR server)",
+        name: "Maya Brooks (Synthetic Sample)",
+        birthDate: "2015-09-28",
+        conditions: [
+          "Attention-deficit/hyperactivity disorder (active)",
+          "Generalized anxiety disorder (active)"
+        ]
+      }
+    };
+
+    let liveRecord = null;
+
+    function formatDate(isoDate) {
+      if (!isoDate) return "Not listed";
+      const parsed = new Date(isoDate + "T00:00:00");
+      if (Number.isNaN(parsed.getTime())) return isoDate;
+      return parsed.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function setActiveButton(id) {
+      ["btn-live", "btn-leo", "btn-maya"].forEach((btnId) => {
+        document.getElementById(btnId).classList.toggle("active", btnId === id);
+      });
+    }
+
+    function renderRecord(record, hideLaunch) {
+      document.getElementById("source-label").textContent = record.source;
+      document.getElementById("patient-name").textContent = "Name: " + (record.name || "Not listed");
+      document.getElementById("patient-dob").textContent = "Birth date: " + formatDate(record.birthDate);
+      document.getElementById("launch-btn").classList.toggle("hidden", Boolean(hideLaunch));
+
+      const list = document.getElementById("conditions-list");
+      list.innerHTML = "";
+      if (!record.conditions.length) {
+        const li = document.createElement("li");
+        li.textContent = "No condition records returned from the sandbox (does not confirm absence of conditions).";
+        list.appendChild(li);
+        return;
+      }
+      record.conditions.forEach((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("btn-live").addEventListener("click", () => {
+      setActiveButton("btn-live");
+      if (liveRecord) {
+        renderRecord(liveRecord, true);
+      } else {
+        renderRecord({
+          source: "Source: SMART Health IT R4 sandbox (not launched yet)",
+          name: "Not listed",
+          birthDate: "",
+          conditions: []
+        }, false);
+      }
+    });
+
+    document.getElementById("btn-leo").addEventListener("click", () => {
+      setActiveButton("btn-leo");
+      renderRecord(SAMPLE_PROFILES.leo, true);
+    });
+
+    document.getElementById("btn-maya").addEventListener("click", () => {
+      setActiveButton("btn-maya");
+      renderRecord(SAMPLE_PROFILES.maya, true);
+    });
+
+    FHIR.oauth2.ready()
+      .then(async (client) => {
+        const patient = await client.patient.read();
+        const nameObj = (patient.name && patient.name[0]) || {};
+        const fullName = [
+          ...(nameObj.given || []),
+          nameObj.family || ""
+        ].join(" ").trim() || "Not listed";
+
+        const condBundle = await client.request("Condition?patient=" + encodeURIComponent(patient.id));
+        const conditions = (condBundle.entry || []).map((entry) => {
+          const res = entry.resource || {};
+          const code = res.code || {};
+          const firstCoding = code.coding && code.coding[0];
+          const label = code.text || (firstCoding && (firstCoding.display || firstCoding.code)) || "Unnamed condition";
+          const statusCoding = res.clinicalStatus && res.clinicalStatus.coding && res.clinicalStatus.coding[0];
+          const status = (res.clinicalStatus && res.clinicalStatus.text) || (statusCoding && statusCoding.code) || "status not listed";
+          return `${label} (${status})`;
         });
-      };
 
-      FHIR.oauth2
-        .ready()
-        .then(async (client) => {
-          document.getElementById("launch-link-wrap").style.display = "none";
-
-          const patient = await client.patient.read();
-          const nameObj = patient.name?.[0];
-          const fullName =
-            [...(nameObj?.given || []), nameObj?.family || ""].join(" ").trim() ||
-            "Not listed";
-
-          document.getElementById("patient-name").textContent = `Name: ${fullName}`;
-          document.getElementById("patient-dob").textContent =
-            `Birth date: ${formatDate(patient.birthDate)}`;
-
-          const conditions = await client.request(
-            `Condition?patient=${patient.id}`
-          );
-          const entries = conditions.entry || [];
-          const listEl = document.getElementById("condition-list");
-          listEl.innerHTML = "";
-
-          if (!entries.length) {
-            const li = document.createElement("li");
-            li.textContent =
-              "No condition records returned from the sandbox (does not confirm absence of conditions).";
-            listEl.appendChild(li);
-            return;
-          }
-
-          entries.forEach((entry) => {
-            const resource = entry.resource || {};
-            const label =
-              resource.code?.text ||
-              resource.code?.coding?.[0]?.display ||
-              "Unnamed condition";
-            const status = resource.clinicalStatus?.coding?.[0]?.code;
-            const li = document.createElement("li");
-            li.textContent = status ? `${label} (${status})` : label;
-            listEl.appendChild(li);
-          });
-        })
-        .catch((error) => {
-          console.error(error);
-          // Stay quiet if the page was simply opened without a launch.
-          const q = new URLSearchParams(window.location.search);
-          if (q.has("code") || q.has("state") || q.has("error")) {
-            document.getElementById("patient-name").textContent =
-              `Could not load records: ${error.message}`;
-            document.getElementById("launch-link-wrap").style.display = "";
-          }
-        });
-    </script>
-  </body>
+        liveRecord = {
+          source: "Source: SMART Health IT R4 sandbox (live FHIR API)",
+          name: fullName,
+          birthDate: patient.birthDate || "",
+          conditions
+        };
+        renderRecord(liveRecord, true);
+      })
+      .catch(() => {
+        renderRecord({
+          source: "Source: SMART Health IT R4 sandbox (click Launch with SMART Sandbox to connect)",
+          name: "Not listed",
+          birthDate: "",
+          conditions: []
+        }, false);
+      });
+  </script>
+</body>
 </html>

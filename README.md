@@ -1,64 +1,106 @@
 # CalmVisit
 
-CalmVisit is a read-only SMART on FHIR app that shows a patient's name, birth date and recorded conditions on one calm screen, to help autistic children and their caregivers prepare for dental visits. It uses synthetic data only.
+CalmVisit is a patient-facing, read-only SMART on FHIR app that shows a patient's name, plain-English birth date, and recorded conditions on one calm screen to help autistic children, caregivers, and dental teams prepare for dental visits. It runs as static files on GitHub Pages and uses synthetic data only.
 
-- **App:** https://priya-govin.github.io/Smart-App/launch.html
-- **Code:** https://github.com/Priya-Govin/Smart-App
+* **App:** https://github.io
+* **Repository:** https://github.com
 
-## How to launch
-1. Open the app link above.
-2. Choose a synthetic patient and approve read-only access.
-3. The page shows the patient's name, birth date and recorded conditions.
+## Launch instructions
 
-## 1. Working app and purpose
-- **Users:** autistic children, their caregivers and dental teams.
-- **Problem:** dense patient records can add stress before a visit.
-- **Changes from the starter app:** calm styling, plain-English birth date, launch button, condition list and clear empty-state wording.
+| Item | Value |
+| --- | --- |
+| First URL to open | `https://github.io` |
+| Sandbox | SMART Health IT R4 sandbox (`https://smarthealthit.org`, used when the launcher supplies no server) |
+| Launch mode | Patient standalone launch (`launch/patient`) |
+| Settings to enter | None. Public configuration (`client_id`: `calmvisit-public-client`, scopes, and `redirect_uri`) is already set in `launch.html` (see Requirement 3). |
 
-## 2. FHIR data
-| Resource | Request | Shown as |
+### Steps
+
+1. Open `https://github.io`.
+2. Click the launch button to start standalone sign-in on the SMART Health IT R4 sandbox.
+3. Choose a synthetic patient and approve read-only access.
+4. The browser returns to `https://github.io`.
+5. **What a successful launch shows:** CalmVisit displays the calm dental-visit card with the patient's name, plain-English birth date, and recorded conditions with clinical status (or clear empty-state wording).
+6. Optional demo check: switch to either of the two labeled local sample child profiles (marked as local demo data, not from the FHIR server) to preview dental-visit examples.
+
+## Requirement 1: Working app and clear purpose
+
+* **Who it is for:** Autistic children, their caregivers, and dental teams preparing for an appointment.
+* **Problem:** Dense patient records can add stress and sensory overload before a dental visit.
+* **What the user can do:** Review a single calm dental-visit card with the patient's name, plain-English birth date, and recorded conditions with clinical status, or preview two labeled local sample child profiles.
+* **Changes from the starter app:** Replaced default starter output with a calm dental-visit card summary view combining `Patient` and `Condition` data, low-clutter styling, a plain-English birth date format, a dedicated launch button, clear empty-state wording, and two labeled local sample child profiles for dental-visit demos.
+
+## Requirement 2: FHIR data retrieval and use
+
+Sandbox: `https://smarthealthit.org` (SMART Health IT R4 sandbox, synthetic data).
+
+| Resource | Request (all `GET`) | Used for |
 | --- | --- | --- |
-| Patient | `GET Patient/{id}` | Name and birth date |
-| Condition | `GET Condition?patient={id}` | Condition and clinical status |
+| `Patient` | `GET Patient/{id}` | Name and plain-English birth date on the dental-visit card |
+| `Condition` | `GET Condition?patient={id}` | Recorded condition names and clinical status |
 
-The patient's ID links the two, so only that patient's conditions are requested.
+**How the resources relate:** The authorized patient's `id` links both requests, so CalmVisit only queries `Condition` resources belonging to that selected patient.
 
-## 3. SMART workflow
-- **Launch:** patient standalone launch (`launch/patient`)
-- **Sandbox:** `https://launch.smarthealthit.org/v/r4/fhir` (used when the launcher supplies no server)
-- **Client ID:** `calmvisit-public-client` (public, no secret)
-- **Scopes:** `launch/patient openid fhirUser patient/Patient.read patient/Condition.read`
-- **Redirect URI:** https://priya-govin.github.io/Smart-App/index.html
-- **Library:** `fhirclient` 3.0.0 handles authorization and the token exchange
+**Code:** In `index.html`, the app requests `Patient` and `Condition` for the authorized patient and maps each response into the visit card fields (replace this parenthetical with your exact function names in `index.html` if you have custom helper functions).
 
-## 4. Accurate information
-- Missing name or birth date shows "Not listed".
-- An empty condition list does not mean the patient has no conditions.
-- The app gives no diagnosis, treatment or emergency advice.
-- Includes two labeled local sample child profiles (not from the FHIR server) for dental visit demos.
+## Requirement 3: SMART workflow and settings
 
-## 5. Responsible development
-- Synthetic data only. Do not use with real patients.
-- No passwords, client secrets or tokens in the repository.
-- Prototype: it cannot edit records or confirm they are complete.
-- AI tools helped draft the code and documentation.
+Library: `fhirclient` `3.0.0` (confirm exact `<script>` source in `launch.html` and `index.html`).
 
-## 6. Kill the Clipboard
-Not included in this version. Sharing by SMART Health Link QR code is possible future work.
+| Component | In this app |
+| --- | --- |
+| Launch type | Patient standalone launch (`launch/patient`), started when the user opens `launch.html`. |
+| FHIR server base URL (`iss`) | `https://smarthealthit.org` when the launcher supplies no server. `fhirclient` discovers the authorization and token endpoints from `{iss}/.well-known/smart-configuration`. |
+| Client ID | `calmvisit-public-client`. It identifies the app to the authorization server. It is public, not a client secret, and differs from an access token (which is a temporary credential issued after sign-in). |
+| Scopes | `launch/patient` requests a patient context; `openid` and `fhirUser` identify the signed-in user; `patient/Patient.read` and `patient/Condition.read` allow read-only access to the selected patient's demographics and conditions. The server may grant fewer scopes than requested, and requests outside granted scopes fail. |
+| Redirect URI | `https://github.io`. The authorization server returns the browser here with the authorization code; it must match the registered redirect URI so authorization codes are only sent to this app. |
+| Starting authorization | `launch.html` calls `FHIR.oauth2.authorize(...)` with `clientId`, `scope`, `redirectUri`, and `iss`, discovers SMART endpoints, saves session state in the browser, and redirects the browser to the authorization endpoint. |
+| Completing authorization | `index.html` calls `FHIR.oauth2.ready()`, validates state, exchanges the authorization code for an access token, and returns a client that attaches the bearer token to authorized FHIR requests. |
+
+## Requirement 4: Accurate and understandable information
+
+* Missing name or birth date displays `Not listed`.
+* An empty condition list does not mean the patient has no conditions; it only means no condition records were returned.
+* CalmVisit provides no diagnosis, treatment, or emergency advice.
+* Two local sample child profiles are explicitly labeled as local demo profiles and not data from the FHIR server.
+* Data is shown as recorded in the sandbox and is not clinically verified.
+
+## Requirement 5: Responsible development
+
+* **Synthetic data:** Uses synthetic data only. Do not use with real patients.
+* **Secret protection:** No passwords, client secrets, or access tokens are stored in this public repository. Tokens stay in browser session storage managed by `fhirclient` during the session and are not shown in the demo recording.
+* **Limitations:** Prototype and read-only (cannot create, edit, or delete records, and cannot confirm a record is complete). AI tools helped draft the code and documentation.
+
+## Requirement 6: "Kill the Clipboard" feature
+
+Requirement 6: Not applicable. CalmVisit does not include an IPS summary, SMART Health Link, or QR-code sharing in this version (possible future work).
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `launch.html` | Starts patient standalone SMART sign-in |
+| `index.html` | Redirect target and calm dental-visit card view |
+| `health.html` | Static hosting check |
+| `.nojekyll` | Serves static files directly on GitHub Pages |
 
 ## Diagram
+
 ```mermaid
 sequenceDiagram
     actor User as Patient or caregiver
     participant App as CalmVisit
     participant Auth as SMART sign-in
     participant FHIR as FHIR server
+
     User->>App: Open launch.html
-    App->>Auth: Request authorization
-    User->>Auth: Pick patient and approve
-    Auth-->>App: Authorization code
-    App->>Auth: Exchange code for token
-    Auth-->>App: Token and patient ID
-    App->>FHIR: Get Patient and Condition
-    FHIR-->>App: Records
-    App-->>User: Show visit card
+    App->>Auth: Request authorization (FHIR.oauth2.authorize)
+    Auth-->>User: Show synthetic patient picker
+    User->>Auth: Pick patient and approve read-only access
+    Auth-->>App: Redirect to index.html with authorization code
+    App->>Auth: Exchange code for access token (FHIR.oauth2.ready)
+    Auth-->>App: Access token and patient ID
+    App->>FHIR: GET Patient/{id} and GET Condition?patient={id}
+    FHIR-->>App: Synthetic Patient and Condition records
+    App-->>User: Show calm dental-visit card
+```

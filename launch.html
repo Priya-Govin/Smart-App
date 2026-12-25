@@ -1,34 +1,60 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Launch | CalmVisit</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.0/bundle/fhir-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 
 <body>
   <main>
     <h1>Launching CalmVisit...</h1>
     <p>Connecting to the SMART Health IT sandbox with synthetic data.</p>
+    <p id="error"></p>
   </main>
 
   <script>
-    const options = {
-      clientId: "calmvisit-public-client",
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/Condition.read",
+    // Patient standalone launch configuration
+    var launchOptions = [
+      3, "", "", "AUTO",
+      0, 0, 0,
+      "", "", "", "", "", "", "",
+      0, 1, ""
+    ];
+
+    // Create the SMART sandbox URL
+    var sandboxIss =
+      "https://launch.smarthealthit.org/v/r4/sim/" +
+      btoa(JSON.stringify(launchOptions))
+        .replace(/=+$/g, "")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_") +
+      "/fhir";
+
+    // Allow a SMART launcher to supply its own FHIR server
+    var params = new URLSearchParams(window.location.search);
+
+    var options = {
+      clientId: "my_web_app",
+      scope:
+        "launch/patient openid fhirUser " +
+        "patient/Patient.read patient/Condition.read",
       redirectUri: new URL("./index.html", window.location.href).href
     };
 
-    // Use the sandbox only when the launcher did not supply a server.
-    if (!new URLSearchParams(window.location.search).get("iss")) {
-      options.iss = "https://launch.smarthealthit.org/v/r4/fhir";
+    if (!params.has("iss")) {
+      options.iss = sandboxIss;
     }
 
-    FHIR.oauth2.authorize(options).catch((error) => {
-      document.querySelector("p").textContent =
-        `Launch failed: ${error.message}`;
+    // Begin SMART authorization
+    FHIR.oauth2.authorize(options).catch(function(error) {
+      document.querySelector("h1").textContent =
+        "Could not launch CalmVisit";
+
+      document.getElementById("error").textContent =
+        error.message || String(error);
     });
   </script>
 </body>

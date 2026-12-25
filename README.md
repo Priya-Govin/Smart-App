@@ -35,6 +35,7 @@ The patient's ID links the two, so only that patient's conditions are requested.
 - Missing name or birth date shows "Not listed".
 - An empty condition list does not mean the patient has no conditions.
 - The app gives no diagnosis, treatment or emergency advice.
+- Includes two labeled local sample child profiles (not from the FHIR server) for dental visit demos.
 
 ## 5. Responsible development
 - Synthetic data only. Do not use with real patients.

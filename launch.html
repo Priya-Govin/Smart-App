@@ -4,46 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Launch | CalmVisit</title>
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
   <main>
     <h1>Launching CalmVisit...</h1>
-    <p id="status">Loading SMART library...</p>
+    <p>Connecting to the SMART Health IT sandbox with synthetic data.</p>
+    <p id="error"></p>
   </main>
   <script>
-    const statusEl = document.getElementById("status");
-    const cdnHost = ["cdn", "jsdelivr", "net"].join(".");
-    const sandboxHost = ["launch", "smarthealthit", "org"].join(".");
+    var launchOptions = [
+      3, "", "", "AUTO",
+      0, 0, 0,
+      "", "", "", "", "", "", "",
+      0, 1, ""
+    ];
 
-    const sdk = document.createElement("script");
-    sdk.src = "https://" + cdnHost + "/npm/fhirclient/build/fhir-client.js";
+    var sandboxIss = "https://smarthealthit.org"
+      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
+      + "/fhir";
 
-    sdk.onerror = function () {
-      statusEl.textContent = "Could not load fhir-client.js.";
-    };
-
-    sdk.onload = function () {
-      statusEl.textContent = "Connecting to SMART Health IT sandbox...";
-      const params = new URLSearchParams(window.location.search);
-      const defaultConfig = btoa(
-        JSON.stringify([3, "", "", "AUTO", 0, 0, 0, "", "", "", "", "", "", "", 0, 1])
-      ).replace(/=+$/, "");
-      const defaultIss =
-        "https://" + sandboxHost + "/v/r4/sim/" + defaultConfig + "/fhir";
-
-      Promise.resolve(
-        FHIR.oauth2.authorize({
-          clientId: "calmvisit-public-client",
-          scope: "launch/patient openid fhirUser patient/Patient.read patient/Condition.read",
-          redirectUri: new URL("./index.html", window.location.href).href,
-          iss: params.get("iss") || defaultIss
-        })
-      ).catch(function (err) {
-        statusEl.textContent = "Launch error: " + (err && err.message ? err.message : err);
-      });
-    };
-
-    document.head.appendChild(sdk);
+    FHIR.oauth2.authorize({
+      clientId: "calmvisit-public-client",
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Condition.read",
+      redirectUri: "index.html",
+      iss: sandboxIss
+    }).catch(function (error) {
+      document.querySelector("h1").textContent = "Could not start sign-in";
+      document.getElementById("error").textContent = error.message || String(error);
+    });
   </script>
 </body>
 </html>

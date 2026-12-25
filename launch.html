@@ -19,7 +19,7 @@
       };
       // Use the sandbox only when the launcher did not supply a server.
       if (!new URLSearchParams(window.location.search).get("iss")) {
-        options.iss = "https://launch.smarthealthit.org/v/r4/fhir";
+        options.iss = "https://" + "launch.smarthealthit.org/v/r4/sim/eyJhIjoiMSJ9/fhir";
       }
       FHIR.oauth2.authorize(options).catch((error) => {
         document.querySelector("p").textContent = `Launch failed: ${error.message}`;

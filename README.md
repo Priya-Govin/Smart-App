@@ -10,16 +10,16 @@ CalmVisit is a patient-facing, read-only SMART on FHIR app that shows a patient'
 | Item | Value |
 | --- | --- |
 | First URL to open | `https://priya-govin.github.io/Smart-App/launch.html` |
-| Sandbox | SMART Health IT R4 sandbox (`https://smarthealthit.org`, used when the launcher supplies no server) |
+| Sandbox | SMART Health IT R4 sandbox (`launch.smarthealthit.org`). No launcher setup is needed: `launch.html` builds the sandbox URL automatically when no launcher supplies `iss`. |
 | Launch mode | Patient standalone launch (`launch/patient`) |
-| Settings to enter | None. Public configuration (`client_id`: `calmvisit-public-client`, scopes, and `redirect_uri`) is already set in `launch.html` (see Requirement 3). |
+| Settings to enter | None. Public configuration (`clientId`: `my_web_app`, scopes, and `redirectUri`) is already set in `launch.html` (see Requirement 3). |
 
 ### Steps
 
-1. Open `https://github.io`.
+1. Open `https://priya-govin.github.io/Smart-App/launch.html`.
 2. Click the launch button to start standalone sign-in on the SMART Health IT R4 sandbox.
 3. Choose a synthetic patient and approve read-only access.
-4. The browser returns to `https://github.io`.
+4. The browser returns to `https://priya-govin.github.io/Smart-App/index.html`.
 5. **What a successful launch shows:** CalmVisit displays the calm dental-visit card with the patient's name, plain-English birth date, and recorded conditions with clinical status (or clear empty-state wording).
 6. Optional demo check: switch to either of the two labeled local sample child profiles (marked as local demo data, not from the FHIR server) to preview dental-visit examples.
 
@@ -41,19 +41,19 @@ Sandbox: `https://smarthealthit.org` (SMART Health IT R4 sandbox, synthetic data
 
 **How the resources relate:** The authorized patient's `id` links both requests, so CalmVisit only queries `Condition` resources belonging to that selected patient.
 
-**Code:** In `index.html`, the app requests `Patient` and `Condition` for the authorized patient and maps each response into the visit card fields (replace this parenthetical with your exact function names in `index.html` if you have custom helper functions).
+**Code:** In `index.html`, the app requests `Patient` and `Condition` for the authorized patient and maps each response into the visit card fields.
 
 ## Requirement 3: SMART workflow and settings
 
-Library: `fhirclient` `3.0.0` (confirm exact `<script>` source in `launch.html` and `index.html`).
+Library: `fhirclient` `3.0.1` (`https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js`).
 
 | Component | In this app |
 | --- | --- |
 | Launch type | Patient standalone launch (`launch/patient`), started when the user opens `launch.html`. |
-| FHIR server base URL (`iss`) | `https://smarthealthit.org` when the launcher supplies no server. `fhirclient` discovers the authorization and token endpoints from `{iss}/.well-known/smart-configuration`. |
-| Client ID | `calmvisit-public-client`. It identifies the app to the authorization server. It is public, not a client secret, and differs from an access token (which is a temporary credential issued after sign-in). |
+| FHIR server base URL (`iss`) | `https://launch.smarthealthit.org/v/r4/sim/{base64url(launchOptions)}/fhir` when the launcher supplies no server (`?iss=`). `fhirclient` discovers the authorization and token endpoints from `{iss}/.well-known/smart-configuration`. |
+| Client ID | `my_web_app`. It identifies the app to the authorization server. It is public, not a client secret, and differs from an access token (which is a temporary credential issued after sign-in). |
 | Scopes | `launch/patient` requests a patient context; `openid` and `fhirUser` identify the signed-in user; `patient/Patient.read` and `patient/Condition.read` allow read-only access to the selected patient's demographics and conditions. The server may grant fewer scopes than requested, and requests outside granted scopes fail. |
-| Redirect URI | `https://github.io`. The authorization server returns the browser here with the authorization code; it must match the registered redirect URI so authorization codes are only sent to this app. |
+| Redirect URI | `https://priya-govin.github.io/Smart-App/index.html` (resolved dynamically via `new URL("./index.html", window.location.href).href`). The authorization server returns the browser here with the authorization code; it must match the registered redirect URI so authorization codes are only sent to this app. |
 | Starting authorization | `launch.html` calls `FHIR.oauth2.authorize(...)` with `clientId`, `scope`, `redirectUri`, and `iss`, discovers SMART endpoints, saves session state in the browser, and redirects the browser to the authorization endpoint. |
 | Completing authorization | `index.html` calls `FHIR.oauth2.ready()`, validates state, exchanges the authorization code for an access token, and returns a client that attaches the bearer token to authorized FHIR requests. |
 

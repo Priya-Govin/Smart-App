@@ -2,14 +2,14 @@
 
 CalmVisit is a patient-facing, read-only SMART on FHIR app that shows a patient's name, plain-English birth date, and recorded conditions on one calm screen to help autistic children, caregivers, and dental teams prepare for dental visits. It runs as static files on GitHub Pages and uses synthetic data only.
 
-* **App:** https://github.io
-* **Repository:** https://github.com
+* **App:** https://priya-govin.github.io/Smart-App/launch.html
+* **Repository:** https://github.com/Priya-Govin/Smart-App
 
 ## Launch instructions
 
 | Item | Value |
 | --- | --- |
-| First URL to open | `https://github.io` |
+| First URL to open | `https://priya-govin.github.io/Smart-App/launch.html` |
 | Sandbox | SMART Health IT R4 sandbox (`https://smarthealthit.org`, used when the launcher supplies no server) |
 | Launch mode | Patient standalone launch (`launch/patient`) |
 | Settings to enter | None. Public configuration (`client_id`: `calmvisit-public-client`, scopes, and `redirect_uri`) is already set in `launch.html` (see Requirement 3). |

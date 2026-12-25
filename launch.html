@@ -12,11 +12,14 @@
   </main>
   <script>
     const statusEl = document.getElementById("status");
+    const cdnHost = ["cdn", "jsdelivr", "net"].join(".");
+    const sandboxHost = ["launch", "smarthealthit", "org"].join(".");
+
     const sdk = document.createElement("script");
-    sdk.src = "https://jsdelivr.net";
+    sdk.src = "https://" + cdnHost + "/npm/fhirclient/build/fhir-client.js";
 
     sdk.onerror = function () {
-      statusEl.textContent = "Could not load fhir-client.js from jsDelivr.";
+      statusEl.textContent = "Could not load fhir-client.js.";
     };
 
     sdk.onload = function () {
@@ -26,7 +29,7 @@
         JSON.stringify([3, "", "", "AUTO", 0, 0, 0, "", "", "", "", "", "", "", 0, 1])
       ).replace(/=+$/, "");
       const defaultIss =
-        "https://smarthealthit.org" + defaultConfig + "/fhir";
+        "https://" + sandboxHost + "/v/r4/sim/" + defaultConfig + "/fhir";
 
       Promise.resolve(
         FHIR.oauth2.authorize({
